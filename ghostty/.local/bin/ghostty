@@ -5,6 +5,11 @@ export GTK_PATH=/usr/lib/x86_64-linux-gnu/gtk-4.0
 export GTK_IM_MODULE=fcitx
 export XMODIFIERS=@im=fcitx5
 
+# 让 ghostty 内置的 fontconfig 使用系统配置而非 AppImage 自带配置。
+# 自带配置的目录/缓存扫描行为在部分发行版（如 Debian 13）上会导致
+# 自定义字体匹配失败而整体回退。
+export FONTCONFIG_FILE="${FONTCONFIG_FILE:-/etc/fonts/fonts.conf}"
+
 # 清理 uruntime 残留挂载：进程被强杀后遗留的 /tmp/.mount_* 会导致
 # 下次启动报 "refusing unsafe reuse" 而退出。仅在无运行实例时清理，
 # 避免影响正在运行的窗口。
