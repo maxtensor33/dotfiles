@@ -84,14 +84,16 @@ probe_all() {
     done
 }
 
-# 对每个在线对端做双向合并：先拉取（较新的进本机），再推送（较新的发给对端）
+# 双向合并：先从所有在线对端拉取（较新的进本机），合并后再统一推送，
+# 这样从后一个对端拉到的新文件也能在同一轮里发给前面的对端。
 sync_once() {
     local host
+    local online=()
     mkdir -p "$HOME/Projects"
     log "开始同步 ~/Projects（本机: $SELF）"
+
     for host in "${PEERS[@]}"; do
         [[ "$host" == "$SELF" ]] && continue
-
         if ! ssh "${SSH_OPTS[@]}" "$host" true 2>/dev/null; then
             log "$host: 离线，跳过"
             continue
@@ -101,12 +103,16 @@ sync_once() {
             continue
         fi
         ssh "${SSH_OPTS[@]}" "$host" 'mkdir -p "$HOME/Projects"' 2>/dev/null || true
+        online+=("$host")
+    done
 
+    for host in "${online[@]}"; do
         log "$host: 拉取"
         if ! rsync "${RSYNC_OPTS[@]}" -e "$RSYNC_SSH" "$host:Projects/" "$HOME/Projects/"; then
             err "$host: 拉取失败"
-            continue
         fi
+    done
+    for host in "${online[@]}"; do
         log "$host: 推送"
         if ! rsync "${RSYNC_OPTS[@]}" -e "$RSYNC_SSH" "$HOME/Projects/" "$host:Projects/"; then
             err "$host: 推送失败"
