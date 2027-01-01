@@ -38,8 +38,11 @@ export PATH="$HOME/.local/bin:$PATH"
 # 本机代理（clash）：git / mason / wget / curl 等都会遵循这些变量。
 # 注意：国内镜像（npmmirror、hf-mirror 等）依赖 clash 规则直连，如发现镜像变慢请注释掉。
 # 若某台机器代理端口不同，在 ~/.zshrc_local 里重新 export 覆盖即可。
-export http_proxy=http://127.0.0.1:7897
-export https_proxy=http://127.0.0.1:7897
+# Termux（Android）没有本机 clash，跳过代理设置。
+if [[ ! -d /data/data/com.termux/files/usr && -z "${TERMUX_VERSION:-}" ]]; then
+  export http_proxy=http://127.0.0.1:7897
+  export https_proxy=http://127.0.0.1:7897
+fi
 
 # 加载本机专属配置（不入仓库，各机器各自维护 ~/.zshrc_local）
 local_rc="${ZDOTDIR:-$HOME}/.zshrc_local"
