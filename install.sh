@@ -142,6 +142,7 @@ pkg_targets() {
         npm)    echo ".npmrc" ;;
         fcitx5) echo ".config/fcitx5" ".local/share/fcitx5/themes" ".local/share/fcitx5/rime" ;;
         ghostty) echo ".config/ghostty" ".local/bin/ghostty" ".local/share/applications/ghostty.desktop" ".local/share/icons/hicolor/256x256/apps/ghostty.png" ;;
+        fonts)  echo ".local/share/fonts/MaxTensorMonoNF-Regular.ttf" ;;
         *)      echo ".config/$1" ;;
     esac
 }
@@ -182,9 +183,9 @@ for pkg_dir in "$DOTFILES_DIR"/*/; do
     conflict=0
     for t in $(pkg_targets "$pkg"); do
         if [[ -e "$HOME/$t" && ! -L "$HOME/$t" ]]; then
-            # fcitx5 的配置和数据目录都是程序自动生成的（默认配置、空词库、主题），
-            # 自动挪开备份后用仓库版本覆盖；其余冲突一律跳过让用户决定
-            if [[ "$pkg" == "fcitx5" ]]; then
+            # fcitx5 的配置和数据目录是程序自动生成的；fonts 包针对具体字体文件，
+            # 旧版本自动挪开备份（同名不同版本时以仓库为准）；其余冲突一律跳过让用户决定
+            if [[ "$pkg" == "fcitx5" || "$pkg" == "fonts" ]]; then
                 BACKUP="$HOME/$t.bak.$(date +%Y%m%d%H%M%S)"
                 info "$pkg: 已存在的 $t 备份到 $BACKUP（如有个人的输入法/主题设置可从中拷回）"
                 mv "$HOME/$t" "$BACKUP"
