@@ -1,7 +1,8 @@
 # Ghostty 配置 —— 由 wezterm 配置翻译而来
 # 修改后按 Ctrl+Shift+, 热重载；完整选项: ghostty +show-config --docs
 
-# Geometry
+# Geometry（全屏打开；想恢复窗口模式删掉 fullscreen 行即可）
+fullscreen = true
 window-width = 120
 window-height = 28
 
