@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ghostty
+GenericName=Terminal
+Comment=A terminal emulator (AppImage)
+# sh -c 使 $HOME 在启动时展开，避免 .desktop 里写死用户名
+Exec=sh -c "$HOME/.local/bin/ghostty"
+Icon=ghostty
+StartupWMClass=com.mitchellh.Ghostty
+Categories=System;TerminalEmulator;

@@ -141,7 +141,7 @@ pkg_targets() {
         zsh)    echo ".zshrc" ".p10k.zsh" ;;
         npm)    echo ".npmrc" ;;
         fcitx5) echo ".config/fcitx5" ".local/share/fcitx5/themes" ".local/share/fcitx5/rime" ;;
-        ghostty) echo ".config/ghostty" ".local/bin/ghostty" ;;
+        ghostty) echo ".config/ghostty" ".local/bin/ghostty" ".local/share/applications/ghostty.desktop" ".local/share/icons/hicolor/256x256/apps/ghostty.png" ;;
         *)      echo ".config/$1" ;;
     esac
 }
