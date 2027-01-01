@@ -141,9 +141,25 @@ pkg_targets() {
         zsh)    echo ".zshrc" ".p10k.zsh" ;;
         npm)    echo ".npmrc" ;;
         fcitx5) echo ".config/fcitx5" ".local/share/fcitx5/themes" ".local/share/fcitx5/rime" ;;
+        ghostty) echo ".config/ghostty" ".local/bin/ghostty" ;;
         *)      echo ".config/$1" ;;
     esac
 }
+
+# ---------- 3.5 Ghostty AppImage ----------
+
+GHOSTTY_VER="1.4.0"
+GHOSTTY_BIN="$HOME/.local/bin/Ghostty.AppImage"
+if [[ -f "$GHOSTTY_BIN" ]]; then
+    info "Ghostty AppImage 已存在，跳过下载"
+else
+    url="https://github.com/pkgforge-dev/ghostty-appimage/releases/download/v$GHOSTTY_VER/Ghostty-$GHOSTTY_VER-x86_64.AppImage"
+    [[ -n "${GH_PROXY:-}" ]] && url="$GH_PROXY/$url"
+    info "下载 Ghostty v$GHOSTTY_VER AppImage（约 47M）..."
+    mkdir -p "$HOME/.local/bin"
+    curl -fL --connect-timeout 15 "$url" -o "$GHOSTTY_BIN" && chmod +x "$GHOSTTY_BIN" \
+        && info "已安装 $GHOSTTY_BIN" || warn "Ghostty 下载失败，可手动下载放到 $GHOSTTY_BIN"
+fi
 
 # ---------- 4. rime-ice 子模块 ----------
 

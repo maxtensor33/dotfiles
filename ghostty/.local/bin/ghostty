@@ -1,0 +1,7 @@
+#!/bin/bash
+# ghostty AppImage 启动器：借用系统 GTK 的 fcitx5 输入法模块
+# 参考: https://huffer342-wsh.github.io/posts/myNotes/guide/ghostty-appimage-fcitx5
+export GTK_PATH=/usr/lib/x86_64-linux-gnu/gtk-4.0
+export GTK_IM_MODULE=fcitx
+export XMODIFIERS=@im=fcitx5
+exec "$HOME/.local/bin/Ghostty.AppImage" "$@"
