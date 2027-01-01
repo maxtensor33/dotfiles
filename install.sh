@@ -206,6 +206,9 @@ for pkg_dir in "$DOTFILES_DIR"/*/; do
 
     stow -d "$DOTFILES_DIR" -t "$HOME" "$pkg"
     info "已链接: $pkg"
+
+    # 字体部署后刷新 fontconfig 缓存，避免旧缓存导致字体回退
+    [[ "$pkg" == "fonts" ]] && fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
 done
 
 # ---------- 6. 默认 shell ----------
