@@ -168,16 +168,31 @@ fi
 if command -v wezterm >/dev/null; then
     info "wezterm 已安装，跳过"
 elif command -v apt-get >/dev/null; then
-    # Ubuntu/Debian 官方源没有 wezterm，使用作者维护的 APT 源（apt.fury.io/wez）
-    if [[ ! -s /usr/share/keyrings/wezterm-fury.gpg ]]; then
-        info "导入 wezterm APT 源 GPG key..."
-        curl -fsSL https://apt.fury.io/wez/gpg.key \
-            | sudo gpg --yes --dearmor -o /usr/share/keyrings/wezterm-fury.gpg
+    # 官方 APT 源 apt.fury.io 不稳定，改为直接下载 GitHub 上的 nightly .deb
+    os_id="$(. /etc/os-release && echo "${ID:-}")"
+    os_ver="$(. /etc/os-release && echo "${VERSION_ID:-}")"
+    case "$os_id:$os_ver" in
+        ubuntu:24.*) deb_asset="wezterm-nightly.Ubuntu24.04.deb" ;;
+        ubuntu:22.*) deb_asset="wezterm-nightly.Ubuntu22.04.deb" ;;
+        debian:*)    deb_asset="wezterm-nightly.Debian12.deb" ;;
+        *)           deb_asset="wezterm-nightly.Ubuntu22.04.deb" ;;
+    esac
+    [[ "$(dpkg --print-architecture)" == "arm64" ]] && deb_asset="${deb_asset%.deb}.arm64.deb"
+    url="https://github.com/wezterm/wezterm/releases/download/nightly/$deb_asset"
+    [[ -n "${GH_PROXY:-}" ]] && url="$GH_PROXY/$url"
+    tmpdeb="$(mktemp --suffix=.deb)"
+    info "下载 wezterm nightly ($deb_asset)..."
+    if curl -fL --connect-timeout 15 "$url" -o "$tmpdeb"; then
+        if sudo apt-get install -y "$tmpdeb"; then
+            info "已安装 wezterm-nightly"
+            rm -f "$tmpdeb"
+        else
+            warn "wezterm 安装失败，deb 保留在 $tmpdeb，可手动执行: sudo apt install $tmpdeb"
+        fi
+    else
+        warn "wezterm 下载失败"
+        rm -f "$tmpdeb"
     fi
-    echo 'deb [signed-by=/usr/share/keyrings/wezterm-fury.gpg] https://apt.fury.io/wez/ * *' \
-        | sudo tee /etc/apt/sources.list.d/wezterm.list >/dev/null
-    sudo apt-get update
-    sudo apt-get install -y wezterm-nightly
 elif command -v dnf >/dev/null; then
     sudo dnf install -y wezterm
 elif command -v pacman >/dev/null; then
