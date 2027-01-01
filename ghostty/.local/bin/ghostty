@@ -4,4 +4,16 @@
 export GTK_PATH=/usr/lib/x86_64-linux-gnu/gtk-4.0
 export GTK_IM_MODULE=fcitx
 export XMODIFIERS=@im=fcitx5
+
+# 清理 uruntime 残留挂载：进程被强杀后遗留的 /tmp/.mount_* 会导致
+# 下次启动报 "refusing unsafe reuse" 而退出。仅在无运行实例时清理，
+# 避免影响正在运行的窗口。
+if ! pgrep -x ghostty >/dev/null 2>&1; then
+    for m in /tmp/.mount_Ghost*/; do
+        [[ -d "$m" ]] || continue
+        fusermount3 -u "${m%/}" 2>/dev/null || fusermount -u "${m%/}" 2>/dev/null || umount "${m%/}" 2>/dev/null
+        rm -f "${m%/}.lock" 2>/dev/null
+    done
+fi
+
 exec "$HOME/.local/bin/Ghostty.AppImage" "$@"
