@@ -163,6 +163,29 @@ else
         && info "已安装 $GHOSTTY_BIN" || warn "Ghostty 下载失败，可手动下载放到 $GHOSTTY_BIN"
 fi
 
+# ---------- 3.6 WezTerm ----------
+
+if command -v wezterm >/dev/null; then
+    info "wezterm 已安装，跳过"
+elif command -v apt-get >/dev/null; then
+    # Ubuntu/Debian 官方源没有 wezterm，使用作者维护的 APT 源（apt.fury.io/wez）
+    if [[ ! -s /usr/share/keyrings/wezterm-fury.gpg ]]; then
+        info "导入 wezterm APT 源 GPG key..."
+        curl -fsSL https://apt.fury.io/wez/gpg.key \
+            | sudo gpg --yes --dearmor -o /usr/share/keyrings/wezterm-fury.gpg
+    fi
+    echo 'deb [signed-by=/usr/share/keyrings/wezterm-fury.gpg] https://apt.fury.io/wez/ * *' \
+        | sudo tee /etc/apt/sources.list.d/wezterm.list >/dev/null
+    sudo apt-get update
+    sudo apt-get install -y wezterm-nightly
+elif command -v dnf >/dev/null; then
+    sudo dnf install -y wezterm
+elif command -v pacman >/dev/null; then
+    sudo pacman -S --needed wezterm
+else
+    warn "未识别的包管理器，请手动安装 wezterm"
+fi
+
 # ---------- 4. rime-ice 子模块 ----------
 
 if [[ -f "$DOTFILES_DIR/.gitmodules" ]]; then
