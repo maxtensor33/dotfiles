@@ -198,6 +198,12 @@ for pkg_dir in "$DOTFILES_DIR"/*/; do
     done
     ((conflict)) && continue
 
+    # 预创建目标的父目录，防止 stow 把整个目录折叠成软链接
+    # （折叠后冲突检查 -L 会误判，且 install.sh 的 mv 会破坏仓库工作区）
+    for t in $(pkg_targets "$pkg"); do
+        mkdir -p "$HOME/$(dirname "$t")"
+    done
+
     stow -d "$DOTFILES_DIR" -t "$HOME" "$pkg"
     info "已链接: $pkg"
 done
