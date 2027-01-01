@@ -8,6 +8,11 @@ export XMODIFIERS=@im=fcitx5
 # 清理 uruntime 残留挂载：进程被强杀后遗留的 /tmp/.mount_* 会导致
 # 下次启动报 "refusing unsafe reuse" 而退出。仅在无运行实例时清理，
 # 避免影响正在运行的窗口。
+#
+# 另一个已知的坑：本 AppImage 运行时会给进程设置 XDG_CACHE_HOME=
+# ~/.cache/AppImage-Cache，ghostty 内置 fontconfig 的缓存随之存放在
+# AppImage-Cache/fontconfig 下。若更换字体文件后渲染异常，先清这个
+# 目录（注意不是默认的 ~/.cache/fontconfig）。
 if ! pgrep -x ghostty >/dev/null 2>&1; then
     for m in /tmp/.mount_Ghost*/; do
         [[ -d "$m" ]] || continue
