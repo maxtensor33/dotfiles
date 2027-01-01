@@ -1,0 +1,4 @@
+# 运行时生成的文件，不入库
+btop/.config/btop/btop.log
+fcitx5/.config/fcitx5/conf/cached_layouts
+# rime 的 build/userdb/sync 等运行时文件由 rime-ice 子模块自带的 .gitignore 排除
