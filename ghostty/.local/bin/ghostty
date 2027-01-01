@@ -8,7 +8,14 @@ export XMODIFIERS=@im=fcitx5
 # 让 ghostty 内置的 fontconfig 使用系统配置而非 AppImage 自带配置。
 # 自带配置的目录/缓存扫描行为在部分发行版（如 Debian 13）上会导致
 # 自定义字体匹配失败而整体回退。
-export FONTCONFIG_FILE="${FONTCONFIG_FILE:-/etc/fonts/fonts.conf}"
+#
+# 这里指向 ghostty 专用配置：在系统配置基础上修正 Debian 的
+# 70-fonts-noto-cjk.conf 在中文 locale 下强绑定前置 Noto CJK、盖过
+# font-family 的问题（图标启动继承 KDE 会话的 zh_CN locale 时必现）。
+if [[ -z "${FONTCONFIG_FILE:-}" ]]; then
+    export FONTCONFIG_FILE="$HOME/.config/ghostty/fonts.conf"
+    [[ -r "$FONTCONFIG_FILE" ]] || export FONTCONFIG_FILE=/etc/fonts/fonts.conf
+fi
 
 # 清理 uruntime 残留挂载：进程被强杀后遗留的 /tmp/.mount_* 会导致
 # 下次启动报 "refusing unsafe reuse" 而退出。仅在无运行实例时清理，
